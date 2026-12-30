@@ -1,73 +1,44 @@
-# React + TypeScript + Vite
+# Color for Men
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> "I want to wear this. What goes with it?"
 
-Currently, two official plugins are available:
+Pick one piece you own, and the app suggests up to five complete outfits around it, each with a verdict and a reason. Swap any piece to see how the verdict changes. It's designed for a phone and runs entirely in the browser.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
+You need Node 22.18 or newer.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+To open it on a phone on the same Wi-Fi, run `npm run dev -- --host` and use the "Network" address it prints.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | What it does |
+|---|---|
+| `npm test` | Checks the engine against the agreed verdicts |
+| `npm run lint` | Lints the project |
+| `npm run build` | Type-checks and builds to `dist/` |
+| `node engine/printSuggestions.ts` | Prints outfits for ten common starting pieces |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## How it's organised
+
+- **`docs/`**: what the app should do.
+  - [BRIEF.md](docs/BRIEF.md): the plan and the order the rules run in.
+  - [outfit-verdicts.md](docs/outfit-verdicts.md): the agreed verdicts. This is the rulebook, and the tests read it directly.
+  - [suggestions-to-judge.md](docs/suggestions-to-judge.md): the 50 suggestions agreed on 2026-12-30.
+- **`engine/`**: the outfit logic, with no dependencies and no knowledge of the screen.
+  - `colors.ts`: the named colours.
+  - `judge.ts`: the rules that give an outfit its verdict.
+  - `reasons.ts`: what to say about outfits that work.
+  - `suggest.ts`: builds outfits from everyday colours, and lists swaps.
+- **`src/`**: the React screen.
+
+## Changing its taste
+
+1. Edit [outfit-verdicts.md](docs/outfit-verdicts.md): put a new verdict in the "Yours" column, or add a row with the next number.
+2. Run `npm test`. It lists rows the engine gets wrong, and fails if more than one in ten are off or if Works and Avoid are swapped.
+3. Adjust the rules in `engine/judge.ts` until it agrees.
+
+`REQUIREMENTS.md` describes the first version from March 2026 and is kept only for reference.
